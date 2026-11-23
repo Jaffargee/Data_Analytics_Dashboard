@@ -18,7 +18,7 @@ export default function StatCard({
             : 'gold';
       const a = accentMap[accentKey];
       return (
-            <div className={cn('rounded-2xl border p-5 flex flex-col gap-3 animate-fade-up opacity-0-init transition-all duration-300 card-glow', 'bg-bg-card', a.border)}
+            <div className={cn('rounded-2xl border p-4 flex flex-col gap-2 animate-fade-up opacity-0-init transition-all duration-300 card-glow', 'bg-bg-card', a.border)}
                   style={{
                         animationDelay: `${delay}ms`,
                         animationFillMode: 'forwards',
@@ -28,29 +28,16 @@ export default function StatCard({
                         <span className="font-body text-xs uppercase tracking-widest text-ink-muted">
                               {label}
                         </span>
-                        {icon && (
-                              <span className={cn('w-8 h-8 rounded-lg flex items-center justify-center', a.bg, a.text)}>{icon}</span>
+                        {trend !== undefined && (
+                              <span className={cn('px-4 rounded-full font-medium text-xm flex items-center justify-center border', a.bg, a.text, a.border)}>+{Math.abs(trend).toFixed(1)}%</span>
                         )}
                   </div>
                   <div>
-                        <span className={cn('font-displa text-2xl font-bold', a.text)}>{value}</span>
+                        <span className={cn('font-display text-2xl font-bold', a.text)}>{value}</span>
                         {sub && (
                               <p className="text-ink-muted text-xs mt-1 font-body">{sub}</p>
                         )}
                   </div>
-                  {trend !== undefined && (
-                        <div
-                              className={cn(
-                                    'text-xs font-mono',
-                                    trend >= 0
-                                          ? 'text-accent-teal'
-                                          : 'text-accent-red'
-                              )}
-                        >
-                              {trend >= 0 ? '▲' : '▼'}{' '}
-                              {Math.abs(trend).toFixed(1)}% vs last period
-                        </div>
-                  )}
             </div>
       );
 }

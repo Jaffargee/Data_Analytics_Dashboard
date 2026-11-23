@@ -1,3 +1,4 @@
+import { DailyRevenuePctChange } from '@/hooks/data';
 import type { EChartsOption } from 'echarts';
 
 interface SalesTrendRow {
@@ -436,6 +437,44 @@ export function buildDiscountByCategoryOption(rows: DiscountByCategoryRow[]): EC
                         data: sorted.map((r) => r.blended_margin_pct),
                         itemStyle: { color: GREEN, borderRadius: [3, 3, 0, 0] },
                         barMaxWidth: 28,
+                  },
+            ],
+      };
+}
+
+
+/** Daily Revenue Pecentage Change to see Revenue Growth and Decline. */
+export function buildRevenuePctChange(rows: DailyRevenuePctChange[]): EChartsOption {
+      const dates = rows.map((r) => fmtDate(r.sale_date));
+
+      return {
+            backgroundColor: "transparent",
+            textStyle: { color: AXIS_LABEL },
+            tooltip: { trigger: "axis", backgroundColor: "#1a1a1a", borderColor: AXIS_LINE, textStyle: { color: "#e5e5e5" } },
+            grid: { left: 48, right: 24, top: 24, bottom: 32 },
+            xAxis: {
+                  type: "category",
+                  data: dates,
+                  axisLine: { lineStyle: { color: AXIS_LINE } },
+                  axisLabel: { color: AXIS_LABEL },
+            },
+            yAxis: {
+                  type: "value",
+                  axisLine: { lineStyle: { color: AXIS_LINE } },
+                  splitLine: { lineStyle: { color: "#242424" } },
+                  axisLabel: { color: AXIS_LABEL, formatter: "{value}%" },
+            },
+            series: [
+                  {
+                        name: "Change %",
+                        type: "line",
+                        data: rows.map((r) => r.pct_change),
+                        smooth: true,
+                        symbol: "circle",
+                        symbolSize: 6,
+                        lineStyle: { color: GREEN, width: 2 },
+                        itemStyle: { color: GREEN },
+                        areaStyle: { color: GREEN, opacity: 0.08 },
                   },
             ],
       };

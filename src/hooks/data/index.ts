@@ -42,6 +42,7 @@ export type {
       RevenueSummaryRow,
       TimeOfDayRow,
       WhatsappPostCorelationRow,
+      DailyRevenuePctChange,
 } from "./types";
 
 export {
@@ -114,6 +115,7 @@ export {
       useRevenueRange,
       useRevenueWeekly,
       useRevenueAnomarly,
+      useDailyRevenuePctChange,
 } from "./use-revenue-queries";
 
 export {

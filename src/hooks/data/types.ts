@@ -15,6 +15,12 @@ export interface RevenueDaily {
       items_sold: number;
 }
 
+export interface DailyRevenuePctChange {
+      sale_date: string;
+      revenue: number;
+      pct_change: number;
+}
+
 export interface RevenueMonthly {
       month: string;
       num_sales: number;

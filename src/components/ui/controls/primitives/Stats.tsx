@@ -9,6 +9,7 @@ export default function Stats ({ stats }: { stats: StatCardProps[]; loading?: bo
                               <StatCard
                                     key={index}
                                     label={stat.label}
+                                    sub={stat.sub}
                                     value={stat.value}
                                     icon={stat.icon ?? <></>}
                                     trend={stat.trend ?? 0}

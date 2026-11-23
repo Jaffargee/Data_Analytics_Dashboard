@@ -7,6 +7,8 @@ export default {
                         display: ["'Syne'", "sans-serif"],
                         mono: ["'JetBrains Mono'", "monospace"],
                         body: ["'DM Sans'", "sans-serif"],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                   },
                   colors: {
                         bg: {

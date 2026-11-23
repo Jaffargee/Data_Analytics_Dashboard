@@ -33,6 +33,7 @@ const nav = [
                   { label: 'Revenue', icon: TrendingUp, path: '/revenue' },
                   { label: 'Business Health', icon: LayoutDashboard, path: '/rev_intel' },
                   { label: 'Analytics', icon: LayoutDashboard, path: '/analytics' },
+                  { label: 'Time Analysis', icon: LayoutDashboard, path: '/time-series-analysis' },
             ],
       },
       {
