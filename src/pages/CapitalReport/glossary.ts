@@ -1,0 +1,23 @@
+/** Plain-English meaning of every column and term. Used for header hints and the guide tab. */
+export const GLOSSARY: Record<string, string> = {
+      Revenue: 'Money value of the sales, including any not yet paid.',
+      COGS: 'Cost of Goods Sold: what the sold goods cost you.',
+      GP: 'Gross Profit = Revenue − COGS. Rent, salaries and other expenses are not removed.',
+      Margin: 'GP ÷ Revenue.',
+      'GP (receipt cost)': 'GP using the latest receiving cost on or before each sale date.',
+      'Margin (receipt cost)': 'Margin using the receiving-cost method.',
+      'Avg capital': 'Average money tied up in stock, at cost, from first receipt within the period.',
+      'Avg stock': 'Average money held in stock, at cost.',
+      Turnover: 'COGS ÷ average stock: how many times the stock money was sold through in the period.',
+      DIO: 'Days Inventory Outstanding: days the average stock would last at the period’s rate of sales.',
+      'FIFO days': 'First In, First Out: average age of the pieces that sold, assuming the oldest sell first.',
+      'GP / capital': 'Gross profit for each ₦1 of average stock money.',
+      'Inv./month': 'Invoices per month containing the product. “Inv.” means invoices, not inventory.',
+      'Sold %': 'Net quantity sold up to the end date ÷ quantity received (maximum 100%). For a shorter period it counts only that period’s sales.',
+      'First batch days': 'Days to sell a quantity equal to the first batch received. “open” means not yet.',
+      'Net units': 'Quantity sold minus customer returns.',
+      'Stock now': 'Current quantity recorded in stock. It does not change with the date filter.',
+      'Stock value now': 'Current quantity × current cost. It does not change with the date filter.',
+      Code: 'Capital – Margin – Frequency – Recovery. L/M/H = low/medium/high; recovery F/M/S = fast/moderate/slow. Levels compare your own products (thirds).',
+      'Net stock received': 'Cost of goods received minus supplier returns. Opening stock dated before the first sale is left out.',
+};

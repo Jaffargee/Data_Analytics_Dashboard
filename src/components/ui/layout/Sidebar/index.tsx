@@ -30,6 +30,7 @@ const nav = [
             items: [
                   { label: 'Overview', icon: LayoutDashboard, path: '/' },
                   { label: 'Reports', icon: FileBarChart, path: '/reports' },
+                  { label: 'Capital Report', icon: PackageX, path: '/reports/capital' },
                   { label: 'Revenue', icon: TrendingUp, path: '/revenue' },
                   { label: 'Business Health', icon: LayoutDashboard, path: '/rev_intel' },
                   { label: 'Analytics', icon: LayoutDashboard, path: '/analytics' },
@@ -59,8 +60,9 @@ function SidebarContent({ onClose }: SidebarContentProps) {
       const location = useLocation();
 
       const isActive = (path: string) =>
-            path === '/'
-                  ? location.pathname === '/'
+            // '/reports' has its own child page in the menu, so it matches exactly.
+            path === '/' || path === '/reports'
+                  ? location.pathname === path
                   : location.pathname.startsWith(path);
 
       return (
