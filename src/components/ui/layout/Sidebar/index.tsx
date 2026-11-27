@@ -31,6 +31,7 @@ const nav = [
                   { label: 'Overview', icon: LayoutDashboard, path: '/' },
                   { label: 'Reports', icon: FileBarChart, path: '/reports' },
                   { label: 'Capital Report', icon: PackageX, path: '/reports/capital' },
+                  { label: 'Bundles', icon: ShoppingCart, path: '/reports/bought-together' },
                   { label: 'Revenue', icon: TrendingUp, path: '/revenue' },
                   { label: 'Business Health', icon: LayoutDashboard, path: '/rev_intel' },
                   { label: 'Analytics', icon: LayoutDashboard, path: '/analytics' },

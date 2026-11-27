@@ -17,6 +17,10 @@ interface Props<T> {
       fileName: string;
       searchText?: (row: T) => string;
       defaultSort?: string;
+      /** Column header tooltips. Defaults to the capital report glossary. */
+      glossary?: Record<string, string>;
+      /** Draw only this many rows (after sorting); search and CSV still cover every row. */
+      limit?: number;
 }
 
 function toCsv<T>(rows: T[], columns: Column<T>[]) {
@@ -31,7 +35,7 @@ function toCsv<T>(rows: T[], columns: Column<T>[]) {
             .join('\n');
 }
 
-export function ReportTable<T>({ title, note, rows, columns, rowKey, fileName, searchText, defaultSort }: Props<T>) {
+export function ReportTable<T>({ title, note, rows, columns, rowKey, fileName, searchText, defaultSort, glossary = GLOSSARY, limit }: Props<T>) {
       const [search, setSearch] = useState('');
       const [sort, setSort] = useState<{ header: string; asc: boolean } | null>(
             defaultSort ? { header: defaultSort, asc: false } : null
@@ -85,7 +89,7 @@ export function ReportTable<T>({ title, note, rows, columns, rowKey, fileName, s
                               <thead className="sticky top-0 z-10 bg-bg-card">
                                     <tr className="border-b border-bg-border">
                                           {columns.map((c) => (
-                                                <th key={c.header} title={GLOSSARY[c.header]} className={`py-2 px-2 font-medium uppercase tracking-wider text-ink-muted ${c.text ? 'text-left' : 'text-right'}`}>
+                                                <th key={c.header} title={glossary[c.header]} className={`py-2 px-2 font-medium uppercase tracking-wider text-ink-muted ${c.text ? 'text-left' : 'text-right'}`}>
                                                       <button type="button" className="uppercase"
                                                             onClick={() => setSort((s) => ({ header: c.header, asc: s?.header === c.header ? !s.asc : !!c.text }))}>
                                                             {c.header}{sort?.header === c.header ? (sort.asc ? ' ▲' : ' ▼') : ''}
@@ -95,7 +99,7 @@ export function ReportTable<T>({ title, note, rows, columns, rowKey, fileName, s
                                     </tr>
                               </thead>
                               <tbody>
-                                    {shown.map((row) => (
+                                    {(limit ? shown.slice(0, limit) : shown).map((row) => (
                                           <tr key={rowKey(row)} className="border-b border-bg-border/40 hover:bg-bg-hover">
                                                 {columns.map((c) => (
                                                       <td key={c.header} className={`py-2 px-2 text-ink-primary ${c.text ? 'text-left' : 'text-right font-mono'}`}>
@@ -106,7 +110,8 @@ export function ReportTable<T>({ title, note, rows, columns, rowKey, fileName, s
                                     ))}
                               </tbody>
                         </table>
-                        {!shown.length && <p className="py-6 text-center text-xs text-ink-muted">No products match.</p>}
+                        {!shown.length && <p className="py-6 text-center text-xs text-ink-muted">No rows match.</p>}
+                        {!!limit && shown.length > limit && <p className="py-2 text-center text-xs text-ink-muted">Showing the first {limit} of {shown.length}. Search, sort or export the CSV to reach the rest.</p>}
                   </div>
             </section>
       );

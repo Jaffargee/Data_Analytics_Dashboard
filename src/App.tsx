@@ -19,6 +19,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { FluentProvider, teamsDarkTheme, } from '@fluentui/react-components';
 import TimeSeries from './pages/TimeSeries';
 import CapitalReport from '@/pages/CapitalReport';
+import ProductRelationships from '@/pages/ProductRelationships';
 
 export const queryClient = new QueryClient();
 
@@ -44,6 +45,7 @@ export default function App() {
                                           <Route path="/time-series-analysis" element={<TimeSeries />} />
                                           <Route path="/reports" element={<Reports />} />
                                           <Route path="/reports/capital" element={<CapitalReport />} />
+                                          <Route path="/reports/bought-together" element={<ProductRelationships />} />
                                           <Route path="/rev_intel" element={<RevIntelligence />} />
                                           <Route path="/revenue" element={<Revenue />} />
                                           <Route path="/customers" element={<Customers />} />
