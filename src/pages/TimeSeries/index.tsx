@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
 import { Download, Table2 } from 'lucide-react';
 import { TopBar } from '@/components/ui/TopBar';
 import EChart from '@/components/charts/EChart';
 import CalenderCard from './components/CalCard';
 import { DaySummary, type CompareMode } from './components/DaySummary';
-import { DayDetail } from './components/DayDetail';
+import { DayTabPanels, DayTabTriggers } from './components/day/DayWorkspace';
+import { TAB_LIST_CLASS, TAB_TRIGGER_CLASS } from '@/lib/constants/tabs';
 import { ChangeSummary } from './components/ChangeSummary';
 import { SeriesTable } from './components/SeriesTable';
 import { Panel, Segmented } from './components/Panel';
@@ -15,6 +17,7 @@ import {
       ANOMALY_RULES, ANOMALY_THRESHOLD, METRICS, type DayRow, type Grain, type MetricKey,
 } from './utils/series';
 import { formatValue } from './utils/format';
+import { downloadText } from './utils/download';
 
 type Preset = '30' | '90' | '180' | 'all';
 
@@ -45,6 +48,7 @@ function Workspace({ days }: { days: DayRow[] }) {
       const lastDay = days[days.length - 1].period;
 
       // Open on the latest day with sales: today is often not synced yet.
+      const [tab, setTab] = useState('trend');
       const [picked, setPicked] = useState<string | null>(null);
       const selected = picked ?? lastDay;
       const [compare, setCompare] = useState<CompareMode>('previous');
@@ -94,14 +98,7 @@ function Workspace({ days }: { days: DayRow[] }) {
             if (match) setPicked(match.period);
       };
 
-      const exportCsv = () => {
-            const url = URL.createObjectURL(new Blob([toCsv(visible, metric, grain)], { type: 'text/csv;charset=utf-8' }));
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `time-series_${metric}_${grain}_${range.from}_${range.to}.csv`;
-            link.click();
-            URL.revokeObjectURL(url);
-      };
+      const exportCsv = () => downloadText(`time-series_${metric}_${grain}_${range.from}_${range.to}.csv`, toCsv(visible, metric, grain));
 
       const dateInput = 'rounded-md border border-bg-border bg-bg-panel px-2 py-1.5 font-mono text-xs text-ink-primary [color-scheme:dark]';
       const toolButton = 'inline-flex items-center gap-1.5 rounded-md border border-bg-border px-3 py-1.5 text-xs text-ink-secondary hover:bg-bg-hover';
@@ -111,6 +108,12 @@ function Workspace({ days }: { days: DayRow[] }) {
                   <CalenderCard selected={selected} tradingDays={tradingDays} onSelect={setPicked} />
                   <DaySummary days={days} selected={selected} compare={compare} onCompare={setCompare} />
 
+                  <Tabs.Root value={tab} onValueChange={setTab} className="min-w-0 space-y-3 xl:col-span-12">
+                  <Tabs.List className={TAB_LIST_CLASS} aria-label="Views">
+                        <Tabs.Trigger value="trend" className={TAB_TRIGGER_CLASS}>Trend</Tabs.Trigger>
+                        <DayTabTriggers />
+                  </Tabs.List>
+                  <Tabs.Content value="trend" className="grid grid-cols-1 items-start gap-3 xl:grid-cols-12">
                   <div className="flex min-w-0 flex-wrap items-end gap-3 xl:col-span-12">
                         <Segmented label="Metric" value={metric} onChange={setMetric}
                               options={(Object.keys(METRICS) as MetricKey[]).map((key) => ({ value: key, label: METRICS[key].label }))} />
@@ -186,8 +189,10 @@ function Workspace({ days }: { days: DayRow[] }) {
                   >
                         <EChart option={weekdayOption} height="320px" />
                   </Panel>
+                  </Tabs.Content>
+                  <DayTabPanels day={selected} tab={tab} />
+                  </Tabs.Root>
 
-                  <DayDetail day={selected} />
                   <p className="text-xs text-ink-muted xl:col-span-12">
                         Data covers {formatDay(firstDay)} to {formatDay(lastDay)} ({days.length} trading days).
                   </p>

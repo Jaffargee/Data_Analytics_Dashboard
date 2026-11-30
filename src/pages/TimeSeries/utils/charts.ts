@@ -1,8 +1,9 @@
 import type { EChartsOption } from 'echarts';
 import { CHART_AXIS } from '@/lib/constants/colors';
-import { METRICS, periodLabel, type Grain, type MetricKey, type MetricKind, type SeriesPoint, type WeekdayRow } from './series';
+import { METRICS, formatDay, periodLabel, type Grain, type MetricKey, type MetricKind, type SeriesPoint, type WeekdayRow } from './series';
 import { compact, formatChange, formatValue } from './format';
-import type { HourRow } from '../hooks';
+import { TIERS } from './day';
+import type { DayFeatures } from './drivers';
 
 // Checked with the dataviz palette validator against the dark card surface.
 export const SERIES_COLORS = { value: '#b98d05', average: '#8b6cf0', up: '#0d9488', down: '#e5484d' };
@@ -142,11 +143,78 @@ export function buildWeekdayOption(rows: WeekdayRow[], metric: MetricKey) {
       );
 }
 
-export function buildHourlyOption(rows: HourRow[]) {
+export function buildHourlyOption(rows: { label: string; revenue: number; sales_count: number }[]) {
       return buildBarOption(
             rows.map((r) => r.label),
             rows.map((r) => Number(r.revenue)),
             'money',
             rows.map((r) => `<b>${r.label}</b><br/>Revenue: ${formatValue(Number(r.revenue), 'money')}<br/>${r.sales_count} sales`),
       );
+}
+
+/** Horizontal ranking, largest at the top. */
+export function buildRankOption(names: string[], values: number[], kind: MetricKind): EChartsOption {
+      return {
+            backgroundColor: 'transparent',
+            tooltip: { ...tooltip, axisPointer: { type: 'shadow' }, formatter: (params: any) => {
+                  const i = (Array.isArray(params) ? params[0] : params).dataIndex;
+                  return `<b>${escapeHtml(names[i])}</b><br/>${formatValue(values[i], kind)}`;
+            } },
+            grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
+            xAxis: { type: 'value', splitLine, axisLabel: { ...axisLabel, formatter: (v: number) => compact(v, kind) } },
+            yAxis: { type: 'category', inverse: true, data: names, axisLine, axisTick: { show: false }, axisLabel: { ...axisLabel, width: 130, overflow: 'truncate' } },
+            series: [{ type: 'bar', data: values, barMaxWidth: 18, itemStyle: { color: SERIES_COLORS.value, borderRadius: [0, 4, 4, 0] } }],
+      };
+}
+
+// Price tiers are ordered, so they use one hue from light (cheapest) to dark.
+const TIER_COLORS: Record<string, string> = {
+      ENTRY: '#fdf0bf', CORE: '#f7d768', MID: '#e5b823', PREMIUM: '#bd9008', LUXURY: '#8f6b0a', ULTRA: '#66490c', UNTIERED: '#6b7280',
+};
+
+export function buildTierOption(rows: DayFeatures[]): EChartsOption {
+      const present = TIERS.filter((t) => rows.some((r) => r.tiers[t]));
+      return {
+            backgroundColor: 'transparent',
+            legend: { top: 0, textStyle: axisLabel },
+            tooltip: { ...tooltip, axisPointer: { type: 'shadow' }, valueFormatter: (v) => formatValue(Number(v), 'money') },
+            grid: { left: 56, right: 8, top: 56, bottom: 28 },
+            xAxis: { type: 'category', data: rows.map((r) => formatDay(r.day, { day: 'numeric', month: 'short' })), axisLine, axisTick: { show: false }, axisLabel },
+            yAxis: { type: 'value', splitLine, axisLabel: { ...axisLabel, formatter: (v: number) => compact(v, 'money') } },
+            series: present.map((tier) => ({
+                  name: tier, type: 'bar' as const, stack: 'tiers', barMaxWidth: 24,
+                  data: rows.map((r) => r.tiers[tier]?.revenue ?? 0),
+                  itemStyle: { color: TIER_COLORS[tier], borderColor: '#18181b', borderWidth: 1 },
+            })),
+      };
+}
+
+export function buildScatterOption(points: { day: string; x: number; y: number }[], xName: string, yName: string, selected: string): EChartsOption {
+      const number = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+      const label = { ...axisLabel, formatter: (v: number) => number.format(v) };
+      return {
+            backgroundColor: 'transparent',
+            animation: false,
+            tooltip: { ...tooltip, trigger: 'item', formatter: (p: any) => {
+                  const point = points[p.dataIndex];
+                  return `<b>${formatDay(point.day)}</b><br/>${xName}: ${number.format(point.x)}<br/>${yName}: ${number.format(point.y)}`;
+            } },
+            grid: { left: 56, right: 16, top: 32, bottom: 44 },
+            xAxis: { type: 'value', scale: true, name: xName, nameLocation: 'middle', nameGap: 28, nameTextStyle: axisLabel, splitLine, axisLabel: label },
+            yAxis: { type: 'value', scale: true, name: yName, nameTextStyle: { ...axisLabel, align: 'left' }, splitLine, axisLabel: label },
+            series: [{
+                  type: 'scatter',
+                  data: points.map((p) => ({
+                        value: [p.x, p.y],
+                        symbolSize: p.day === selected ? 16 : 8,
+                        itemStyle: p.day === selected ? { color: SERIES_COLORS.value, borderColor: '#fff', borderWidth: 2 } : { color: SERIES_COLORS.average, opacity: 0.65 },
+                        z: p.day === selected ? 10 : 2,
+                  })),
+            }],
+      };
+}
+
+/** POS names go into HTML tooltips, so they must not be read as markup. */
+function escapeHtml(text: string) {
+      return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }

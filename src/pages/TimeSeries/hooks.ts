@@ -1,25 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/services/supabase';
 import type { DayRow } from './utils/series';
+import type { Sale } from './utils/day';
+import { BASELINE_DAYS, type Baseline, type DayFeatures } from './utils/drivers';
 
 const STALE = 5 * 60 * 1000;
 const HISTORY_FROM = '2000-01-01';
 const PAGE = 1000; // PostgREST's default row cap
 
-export interface HourRow {
-      bucket: number;
-      label: string;
-      sales_count: number;
-      revenue: number;
-}
+/** A day of slack so "today" in Lagos is always included. */
+const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 
-export interface ProductDayRow {
-      pos_item_id: number;
-      item_name: string;
-      product_revenue: number;
-      product_units_sold: number;
-      product_gross_profit: number;
-      product_margin_pct: number | null;
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+      const { data, error } = await supabase.rpc(name, args);
+      if (error) throw error;
+      return data as T;
 }
 
 /** Every trading day, oldest first. Weeks, months and all maths are derived from this. */
@@ -28,11 +23,9 @@ export function useDailySeries() {
             queryKey: ['time-series', 'daily'],
             queryFn: async () => {
                   const rows: DayRow[] = [];
-                  // A day of slack so "today" in Lagos is always included.
-                  const to = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
                   for (let offset = 0; ; offset += PAGE) {
                         const { data, error } = await supabase
-                              .rpc('kpi_timeseries', { p_from: HISTORY_FROM, p_to: to, p_grain: 'day' })
+                              .rpc('kpi_timeseries', { p_from: HISTORY_FROM, p_to: tomorrow(), p_grain: 'day' })
                               .range(offset, offset + PAGE - 1);
                         if (error) throw error;
                         const page = (data ?? []) as DayRow[];
@@ -52,26 +45,29 @@ export function useDailySeries() {
       });
 }
 
-/** Hourly pattern and top products for one day. */
-export function useDayDetail(day: string) {
+/** Every sale of one day with its payments and line items. */
+export function useDayTransactions(day: string) {
       return useQuery({
-            queryKey: ['time-series', 'day', day],
-            queryFn: async () => {
-                  const range = { p_from: day, p_to: day };
-                  const [pattern, products] = await Promise.all([
-                        supabase.rpc('kpi_sales_pattern', range),
-                        supabase.rpc('kpi_products', range).order('product_revenue', { ascending: false }).limit(8),
-                  ]);
-                  if (pattern.error) throw pattern.error;
-                  if (products.error) throw products.error;
-                  return {
-                        hours: ((pattern.data ?? []) as (HourRow & { dimension: string })[])
-                              .filter((r) => r.dimension === 'hour')
-                              .sort((a, b) => a.bucket - b.bucket),
-                        products: (products.data ?? []) as ProductDayRow[],
-                  };
-            },
-            enabled: Boolean(day),
+            queryKey: ['time-series', 'transactions', day],
+            queryFn: () => rpc<Sale[]>('fn_day_transactions', { p_day: day }),
+            staleTime: STALE,
+            retry: 1,
+      });
+}
+
+export function useDriverFeatures() {
+      return useQuery({
+            queryKey: ['time-series', 'features'],
+            queryFn: () => rpc<DayFeatures[]>('fn_daily_driver_features', { p_from: HISTORY_FROM, p_to: tomorrow() }),
+            staleTime: STALE,
+            retry: 1,
+      });
+}
+
+export function useDayBaseline(day: string) {
+      return useQuery({
+            queryKey: ['time-series', 'baseline', day],
+            queryFn: () => rpc<Baseline>('fn_day_baseline', { p_day: day, p_trading_days: BASELINE_DAYS }),
             staleTime: STALE,
             retry: 1,
       });
