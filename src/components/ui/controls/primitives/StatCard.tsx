@@ -29,7 +29,7 @@ export default function StatCard({
                               {label}
                         </span>
                         {trend !== undefined && (
-                              <span className={cn('px-4 rounded-full font-medium text-xm flex items-center justify-center border', a.bg, a.text, a.border)}>+{Math.abs(trend).toFixed(1)}%</span>
+                              <span className={cn('px-4 rounded-full font-medium text-xm flex items-center justify-center border', a.bg, a.text, a.border)}>{trend > 0 ? '+' : trend < 0 ? '−' : ''}{Math.abs(trend).toFixed(1)}%</span>
                         )}
                   </div>
                   <div>
