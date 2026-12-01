@@ -13,6 +13,7 @@ import {
       ShoppingCart,
       Menu,
       X,
+      Search,
 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Avatar } from "@fluentui/react-components";
@@ -28,6 +29,7 @@ const nav = [
       {
             group: 'Analytics',
             items: [
+                  { label: 'Ask', icon: Search, path: '/ask' },
                   { label: 'Overview', icon: LayoutDashboard, path: '/' },
                   { label: 'Reports', icon: FileBarChart, path: '/reports' },
                   { label: 'Capital Report', icon: PackageX, path: '/reports/capital' },
