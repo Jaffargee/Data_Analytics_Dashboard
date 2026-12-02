@@ -20,6 +20,7 @@ import { FluentProvider, teamsDarkTheme, } from '@fluentui/react-components';
 import TimeSeries from './pages/TimeSeries';
 import CapitalReport from '@/pages/CapitalReport';
 import ProductRelationships from '@/pages/ProductRelationships';
+import Ask from '@/pages/Ask';
 
 export const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ export default function App() {
                               <div className="h-[100vh] w-full flex flex-col lg:ml-56">
                                     <Routes>
                                           <Route path="/" element={<Overview />} />
+                                          <Route path="/ask" element={<Ask />} />
                                           <Route path="/analytics" element={<Analytics />} />
                                           <Route path="/time-series-analysis" element={<TimeSeries />} />
                                           <Route path="/reports" element={<Reports />} />
